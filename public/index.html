@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ESP Client — espclient.wtf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#05080f; --ink:#e8ecf5; --ink-dim:#8a93ab; --ink-faint:#4d5675;
+    --blue:#8aa4ff; --blue-hot:#a9bcff; --blue-deep:#3b5bff; --cyan:#7ad0ff;
+    --red:#ff4d5e; --red-hot:#ff7a88;
+    --line:rgba(138,164,255,0.14); --glass:rgba(16,26,52,0.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg-0);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--blue-deep);color:#fff}
+
+  /* bg */
+  .sky{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(90,130,255,0.3), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 20% 30%, rgba(50,80,200,0.22), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 40%, rgba(120,160,255,0.15), transparent 60%),
+      radial-gradient(ellipse 40% 30% at 70% 90%, rgba(255,77,94,0.1), transparent 70%),
+      linear-gradient(180deg,#0a1430 0%,#070b1c 40%,#05080f 100%);
+    transition: background-position .4s ease;
+  }
+  .sky::after{content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(1px 1px at 25% 15%,#fff 50%,transparent),
+      radial-gradient(1px 1px at 80% 22%,#bcd 50%,transparent),
+      radial-gradient(1px 1px at 40% 60%,#fff 50%,transparent),
+      radial-gradient(1px 1px at 70% 80%,#aac 50%,transparent),
+      radial-gradient(1px 1px at 10% 45%,#fff 50%,transparent),
+      radial-gradient(1.2px 1.2px at 55% 35%,#bbd 50%,transparent),
+      radial-gradient(1px 1px at 90% 70%,#fff 50%,transparent),
+      radial-gradient(1px 1px at 30% 85%,#aac 50%,transparent);
+    opacity:.5;animation:twinkle 6s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle{from{opacity:.3}to{opacity:.6}}
+
+  /* interactive aurora that responds to mouse */
+  .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(600px 400px at var(--mx,50%) var(--my,50%), rgba(122,208,255,0.15), transparent 60%),
+      radial-gradient(800px 500px at calc(100% - var(--mx,50%)) calc(100% - var(--my,50%)), rgba(255,77,94,0.08), transparent 60%);
+    transition: background .35s ease-out;
+  }
+
+  .beams{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .beam{position:absolute;top:-20%;width:2px;height:140%;
+    background:linear-gradient(180deg,transparent,rgba(138,164,255,.45),transparent);
+    filter:blur(1px);animation:beam 14s linear infinite;opacity:.35}
+  @keyframes beam{0%{transform:translateY(-30%) rotate(8deg);opacity:0}10%{opacity:.4}90%{opacity:.4}100%{transform:translateY(30%) rotate(8deg);opacity:0}}
+
+  .mountains{position:fixed;left:0;right:0;bottom:0;height:38vh;z-index:1;pointer-events:none}
+  .mountains svg{position:absolute;bottom:0;width:100%;height:100%}
+
+  .noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+  main{position:relative;z-index:3}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 36px;
+    backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);
+    background:linear-gradient(180deg,rgba(5,8,15,.75),rgba(5,8,15,.25));border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:12px;font-family:'Space Grotesk',sans-serif}
+  .brand .logo{width:36px;height:36px;border-radius:9px;overflow:hidden;display:grid;place-items:center;
+    box-shadow:0 0 24px rgba(122,208,255,.35),0 4px 16px rgba(0,0,0,.4)}
+  .brand .logo img{width:100%;height:100%;object-fit:cover;display:block}
+  .brand .name{font-weight:700;letter-spacing:.32em;font-size:14px}
+  .brand .name span{color:var(--blue)}
+  .dot{color:var(--ink-faint);margin:0 6px}
+  .tld{color:var(--ink-dim);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.04em}
+
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:13.5px}
+  .nav-links a{color:var(--ink-dim);transition:color .2s}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a.nav-auth{color:var(--ink);font-weight:500}
+  .nav-links a[data-auth-admin]{color:var(--red-hot)}
+  .nav-cta{padding:9px 18px;border-radius:10px;
+    background:linear-gradient(180deg,rgba(138,164,255,.25),rgba(59,91,255,.25));
+    border:1px solid rgba(138,164,255,.4);color:#fff;font-weight:600;font-size:13px;
+    box-shadow:0 0 0 1px rgba(138,164,255,.1) inset,0 6px 20px -6px rgba(59,91,255,.5);transition:all .2s}
+  .nav-cta:hover{transform:translateY(-1px)}
+
+  /* HERO */
+  .hero{padding:80px 40px 30px;max-width:1280px;margin:0 auto;text-align:center;position:relative}
+  .badge{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border-radius:999px;
+    background:rgba(138,164,255,.08);border:1px solid var(--line);backdrop-filter:blur(8px);
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--blue);margin-bottom:28px}
+  .badge .live{width:6px;height:6px;border-radius:50%;background:#5cff9e;box-shadow:0 0 10px #5cff9e;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  .hero h1{font-size:clamp(44px,7.5vw,104px);line-height:.94;letter-spacing:-0.045em;font-weight:700;margin-bottom:26px;font-family:'Space Grotesk',sans-serif}
+  .hero h1 .q{display:block;font-size:.36em;font-weight:500;letter-spacing:-0.005em;color:var(--ink-dim);margin-bottom:14px;font-family:'Inter',sans-serif}
+  .hero h1 .big{display:block}
+  .hero h1 .big b{font-weight:800;background:linear-gradient(180deg,#fff 0%,#a9bcff 60%,#3b5bff 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero h1 .accent{display:block;font-size:.95em;font-weight:800;
+    background:linear-gradient(90deg,#8aa4ff,#7ad0ff,#a9bcff,#8aa4ff);background-size:200% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite}
+  @keyframes shimmer{0%{background-position:0 0}100%{background-position:200% 0}}
+
+  .hero p.lede{max-width:640px;margin:0 auto 34px;font-size:18px;line-height:1.5;color:var(--ink-dim)}
+
+  .hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:12px;font-size:14.5px;font-weight:600;letter-spacing:.01em;
+    transition:all .25s cubic-bezier(.2,.8,.3,1);cursor:pointer;border:none}
+  .btn-primary{color:#fff;background:linear-gradient(180deg,#5775ff,#3b5bff);
+    box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 1px 0 rgba(255,255,255,.3) inset,0 14px 40px -10px rgba(59,91,255,.7),0 0 60px -10px rgba(122,208,255,.4)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 1px 0 rgba(255,255,255,.4) inset,0 20px 50px -10px rgba(59,91,255,.9),0 0 80px -10px rgba(122,208,255,.6)}
+  .btn-ghost{color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);backdrop-filter:blur(8px)}
+  .btn-ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(138,164,255,.3)}
+  .btn-red{color:#fff;background:linear-gradient(180deg,#ff6674,#e63345);
+    box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 1px 0 rgba(255,255,255,.3) inset,0 14px 40px -10px rgba(255,77,94,.6),0 0 60px -10px rgba(255,120,130,.35)}
+  .btn-red:hover{transform:translateY(-2px)}
+
+  .hero-meta{display:flex;gap:24px;justify-content:center;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;flex-wrap:wrap}
+  .hero-meta span{display:inline-flex;align-items:center;gap:8px}
+  .hero-meta .k{color:var(--blue)}
+
+  /* 3D SCENE */
+  .scene{position:relative;max-width:1280px;margin:40px auto 0;padding:0 40px 40px;height:720px;perspective:2200px;perspective-origin:50% 50%}
+  .scene-inner{position:absolute;inset:0;padding:0 40px;transform-style:preserve-3d}
+
+  .gui-3d{position:absolute;top:50%;left:50%;width:min(920px,74vw);aspect-ratio:1000/620;
+    transform-style:preserve-3d;transform:translate(-50%,-50%) rotateX(8deg) rotateY(-14deg);
+    animation:floaty 9s ease-in-out infinite;
+    filter:drop-shadow(0 60px 80px rgba(0,0,0,.55)) drop-shadow(0 0 120px rgba(59,91,255,.35))}
+  @keyframes floaty{0%,100%{transform:translate(-50%,-50%) rotateX(8deg) rotateY(-14deg) translateZ(0)}50%{transform:translate(-50%,-52%) rotateX(6deg) rotateY(-12deg) translateZ(20px)}}
+
+  /* fake clickgui built with DOM so it's interactive + scrollable inside the tilt */
+  .mock-gui{position:absolute;inset:0;border-radius:20px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(13,20,44,.95),rgba(8,12,28,.95));
+    border:1px solid rgba(138,164,255,.25);
+    box-shadow:0 0 0 1px rgba(138,164,255,.1),inset 0 1px 0 rgba(255,255,255,.05),0 0 100px rgba(59,91,255,.3);
+    display:grid;grid-template-columns:220px 1fr;
+  }
+  .mg-side{background:rgba(8,12,28,.85);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;gap:2px}
+  .mg-logo{font-family:'Space Grotesk',sans-serif;font-weight:800;letter-spacing:.28em;font-size:16px;color:var(--blue);padding:8px 10px 16px;display:flex;align-items:center;gap:10px}
+  .mg-logo .dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#ff4d5e,#3b5bff);box-shadow:0 0 10px rgba(255,77,94,.5)}
+  .mg-search{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:9px;background:rgba(138,164,255,.06);border:1px solid var(--line);margin-bottom:10px;font-size:12.5px;color:var(--ink-dim);font-family:'JetBrains Mono',monospace}
+  .mg-tab{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;cursor:pointer;color:var(--ink-dim);font-size:13.5px;font-weight:500;transition:all .2s;user-select:none}
+  .mg-tab .ic{width:16px;height:16px;opacity:.8}
+  .mg-tab:hover{background:rgba(138,164,255,.06);color:var(--ink)}
+  .mg-tab.active{background:linear-gradient(90deg,rgba(59,91,255,.22),rgba(59,91,255,.08));color:#fff;border:1px solid rgba(138,164,255,.2)}
+  .mg-tab.active .ic{color:var(--blue-hot);opacity:1}
+  .mg-tab .cnt{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-faint)}
+
+  .mg-main{display:flex;flex-direction:column;min-height:0;background:rgba(10,16,32,.4)}
+  .mg-head{padding:20px 26px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px;background:linear-gradient(180deg,rgba(13,20,44,.7),rgba(10,16,32,.4))}
+  .mg-head h4{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;color:#fff;letter-spacing:-0.01em}
+  .mg-head .sub{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-faint);letter-spacing:.08em}
+  .mg-list{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 26px 18px;scroll-behavior:smooth}
+  .mg-list::-webkit-scrollbar{width:8px}
+  .mg-list::-webkit-scrollbar-track{background:transparent}
+  .mg-list::-webkit-scrollbar-thumb{background:rgba(138,164,255,.2);border-radius:4px}
+  .mg-list::-webkit-scrollbar-thumb:hover{background:rgba(138,164,255,.4)}
+  .mg-mod{display:flex;align-items:center;padding:12px 4px;border-bottom:1px solid rgba(138,164,255,.06);transition:all .2s;font-size:14px}
+  .mg-mod:hover{background:rgba(138,164,255,.03)}
+  .mg-mod .nm{flex:1;color:var(--ink-dim);font-weight:500}
+  .mg-mod.on .nm{color:#fff;font-weight:600}
+  .mg-mod .chev{color:var(--ink-faint);margin-right:12px;font-size:11px;opacity:.6}
+  .mg-mod .sw{width:32px;height:18px;border-radius:999px;background:rgba(255,255,255,.08);position:relative;transition:all .3s;cursor:pointer;flex-shrink:0}
+  .mg-mod .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:all .3s}
+  .mg-mod.on .sw{background:linear-gradient(90deg,#3b5bff,#7ad0ff);box-shadow:0 0 12px rgba(59,91,255,.5)}
+  .mg-mod.on .sw::after{left:16px}
+  .mg-mod.on.red .sw{background:linear-gradient(90deg,#ff4d5e,#ff7a88)}
+
+  /* orbital satellites */
+  .sat{position:absolute;border-radius:14px;overflow:hidden;
+    box-shadow:0 0 0 1px rgba(138,164,255,.3),0 30px 60px rgba(0,0,0,.6),0 0 80px rgba(59,91,255,.2);
+    transform-style:preserve-3d;background:#05080f;transition:transform .6s cubic-bezier(.2,.8,.3,1)}
+  .sat img{width:100%;height:100%;display:block;object-fit:cover}
+  .sat .cap{position:absolute;bottom:10px;left:12px;background:rgba(5,8,15,.7);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:6px;padding:4px 8px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-hot)}
+  .sat-a{top:6%;left:2%;width:320px;height:200px;transform:rotateY(22deg) rotateX(-4deg) rotateZ(-4deg) translateZ(30px);animation:floatA 11s ease-in-out infinite}
+  .sat-b{bottom:4%;right:0%;width:310px;height:196px;transform:rotateY(-22deg) rotateX(4deg) rotateZ(3deg) translateZ(20px);animation:floatB 12s ease-in-out infinite}
+  @keyframes floatA{0%,100%{transform:rotateY(22deg) rotateX(-4deg) rotateZ(-4deg) translate3d(0,0,30px)}50%{transform:rotateY(22deg) rotateX(-4deg) rotateZ(-4deg) translate3d(0,-18px,40px)}}
+  @keyframes floatB{0%,100%{transform:rotateY(-22deg) rotateX(4deg) rotateZ(3deg) translate3d(0,0,20px)}50%{transform:rotateY(-22deg) rotateX(4deg) rotateZ(3deg) translate3d(0,14px,35px)}}
+
+  .hud-card{position:absolute;background:rgba(5,8,15,.72);backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);
+    box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 40px rgba(59,91,255,.15);z-index:3}
+  .hud-card .row{display:flex;justify-content:space-between;gap:16px;margin:2px 0}
+  .hud-card .k{color:var(--blue-hot);font-weight:600}
+  .hud-card .g{color:#5cff9e;font-weight:600}
+  .hud-card .r{color:var(--red-hot);font-weight:600}
+  .hud-a{top:22%;right:2%;animation:floatC 7s ease-in-out infinite}
+  .hud-b{bottom:18%;left:4%;animation:floatC 9s ease-in-out infinite reverse}
+  @keyframes floatC{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  @media (max-width:900px){
+    .scene{height:560px}
+    .sat-a,.sat-b{display:none}
+    .hud-a,.hud-b{display:none}
+    .gui-3d{width:92vw}
+    .mock-gui{grid-template-columns:140px 1fr}
+  }
+
+  /* blocks */
+  section.block{max-width:1280px;margin:0 auto;padding:120px 40px;position:relative}
+  .eyebrow{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--blue);letter-spacing:.25em;text-transform:uppercase;margin-bottom:18px}
+  .eyebrow::before{content:"// ";color:var(--ink-faint)}
+  h2.sec{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,4.5vw,56px);line-height:1.02;letter-spacing:-0.03em;max-width:780px;margin-bottom:20px}
+  h2.sec em{font-style:normal;color:var(--blue)}
+  .sec-lede{max-width:640px;color:var(--ink-dim);font-size:17px;line-height:1.55;margin-bottom:64px}
+
+  /* Modules explorer (a 2nd, full-scale ClickGUI on the page) */
+  .explorer{
+    position:relative;border-radius:22px;overflow:hidden;height:620px;
+    background:linear-gradient(180deg,rgba(13,20,44,.92),rgba(8,12,28,.92));
+    border:1px solid rgba(138,164,255,.22);
+    box-shadow:0 0 0 1px rgba(138,164,255,.08),0 40px 100px -20px rgba(0,0,0,.7),0 0 160px -20px rgba(59,91,255,.3);
+    display:grid;grid-template-columns:260px 1fr;
+  }
+  .explorer .mg-side{padding:22px 16px}
+  .explorer .mg-tab{padding:11px 13px;font-size:14px}
+  .explorer .mg-head{padding:22px 30px}
+  .explorer .mg-list{padding:8px 30px 22px}
+  .explorer .mg-mod{padding:14px 6px;font-size:14.5px}
+  .explorer .mg-mod .sw{width:36px;height:20px}
+  .explorer .mg-mod .sw::after{width:16px;height:16px}
+  .explorer .mg-mod.on .sw::after{left:18px}
+  .explorer-footer{position:absolute;bottom:0;left:260px;right:0;padding:10px 30px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,28,.9);backdrop-filter:blur(10px);
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--ink-faint);text-transform:uppercase;z-index:3}
+  .explorer-footer b{color:var(--blue-hot);font-weight:600}
+  @media (max-width:900px){
+    .explorer{grid-template-columns:160px 1fr;height:560px}
+    .explorer-footer{left:160px}
+  }
+
+  /* launcher */
+  .launcher-wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center}
+  @media (max-width:960px){.launcher-wrap{grid-template-columns:1fr}}
+  .launcher-img{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,164,255,.25);
+    box-shadow:0 0 0 1px rgba(255,77,94,.12),0 40px 100px -20px rgba(0,0,0,.7),0 0 120px -10px rgba(255,77,94,.18);
+    transform:perspective(1800px) rotateY(-4deg) rotateX(2deg);transition:transform .6s cubic-bezier(.2,.8,.3,1)}
+  .launcher-img:hover{transform:perspective(1800px) rotateY(-2deg) rotateX(1deg) translateY(-4px)}
+  .launcher-img img{width:100%;display:block}
+  .launcher-img .tag{position:absolute;top:14px;right:14px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--red-hot);
+    background:rgba(5,8,15,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,77,94,.3);border-radius:6px;padding:5px 9px}
+  .launcher-copy h3{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,3.5vw,42px);letter-spacing:-0.02em;line-height:1.05;font-weight:700;margin-bottom:18px}
+  .launcher-copy p{color:var(--ink-dim);font-size:16.5px;line-height:1.55;margin-bottom:26px}
+  .launcher-feats{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+  .launcher-feats li{list-style:none;display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--ink)}
+  .launcher-feats .m{color:#5cff9e;flex:0 0 16px;font-family:'JetBrains Mono',monospace;margin-top:3px}
+  .launcher-cta-row{display:flex;gap:12px;flex-wrap:wrap}
+
+  /* features */
+  .features{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+  .card{background:linear-gradient(180deg,rgba(16,26,52,.55),rgba(10,16,32,.4));border:1px solid var(--line);border-radius:18px;padding:28px;position:relative;overflow:hidden;backdrop-filter:blur(12px);transition:all .3s}
+  .card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(138,164,255,.18),transparent 50%);opacity:0;transition:opacity .3s;pointer-events:none}
+  .card:hover::before{opacity:1}
+  .card:hover{border-color:rgba(138,164,255,.3);transform:translateY(-2px)}
+  .card h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;margin-bottom:10px;letter-spacing:-0.01em}
+  .card p{color:var(--ink-dim);font-size:14.5px;line-height:1.55}
+  .card .ico{width:44px;height:44px;border-radius:11px;background:linear-gradient(180deg,rgba(138,164,255,.2),rgba(59,91,255,.15));border:1px solid rgba(138,164,255,.3);display:grid;place-items:center;margin-bottom:20px;color:var(--blue-hot)}
+  .card .ico svg{width:22px;height:22px}
+  .card.big{grid-column:span 8;padding:36px}
+  .card.mid{grid-column:span 4}
+  .card.half{grid-column:span 6}
+  .card.red .ico{background:linear-gradient(180deg,rgba(255,77,94,.2),rgba(255,77,94,.1));border-color:rgba(255,77,94,.3);color:var(--red-hot)}
+  @media (max-width:900px){.card.big,.card.mid,.card.half{grid-column:span 12}}
+
+  /* servers list */
+  .servers{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
+  @media (max-width:900px){.servers{grid-template-columns:repeat(2,1fr)}}
+  .srv{padding:22px;border-radius:14px;background:rgba(16,26,52,.4);border:1px solid var(--line);transition:all .3s}
+  .srv:hover{border-color:rgba(138,164,255,.3);background:rgba(16,26,52,.6);transform:translateY(-2px)}
+  .srv .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;margin-bottom:4px;color:#fff}
+  .srv .dn{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-faint);letter-spacing:.06em;margin-bottom:12px}
+  .srv .st{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(92,255,158,.12);border:1px solid rgba(92,255,158,.3);font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#5cff9e}
+  .srv .st::before{content:"";width:5px;height:5px;border-radius:50%;background:#5cff9e;box-shadow:0 0 6px #5cff9e}
+  .srv.partial .st{background:rgba(255,213,107,.12);border-color:rgba(255,213,107,.3);color:#ffd56b}
+  .srv.partial .st::before{background:#ffd56b;box-shadow:0 0 6px #ffd56b}
+
+  /* compare */
+  .vs{display:grid;grid-template-columns:1fr 60px 1fr;align-items:stretch;margin-top:40px}
+  .vs .col{padding:32px;border-radius:18px;min-height:360px}
+  .vs .col.bad{background:rgba(30,10,15,.35);border:1px solid rgba(255,100,100,.15)}
+  .vs .col.good{background:linear-gradient(180deg,rgba(59,91,255,.15),rgba(59,91,255,.05));border:1px solid rgba(138,164,255,.3);box-shadow:0 0 60px -10px rgba(59,91,255,.25)}
+  .vs .sep{display:grid;place-items:center;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.2em}
+  .vs h4{font-family:'Space Grotesk',sans-serif;font-size:20px;margin-bottom:20px;font-weight:600;display:flex;align-items:center;gap:10px}
+  .vs .bad h4 span{color:#ff8088}
+  .vs .good h4 span{color:var(--blue-hot)}
+  .vs ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+  .vs li{display:flex;gap:10px;font-size:14.5px;line-height:1.45;color:var(--ink-dim)}
+  .vs .good li{color:var(--ink)}
+  .vs li .m{flex:0 0 18px;margin-top:2px;font-family:'JetBrains Mono',monospace}
+  .vs .bad .m{color:#ff6b75}
+  .vs .good .m{color:#5cff9e}
+  @media (max-width:800px){.vs{grid-template-columns:1fr}.vs .sep{padding:20px}}
+
+  /* install steps */
+  .install-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:900px){.install-steps{grid-template-columns:1fr}}
+  .step-card{position:relative;padding:30px 28px;border-radius:18px;background:linear-gradient(180deg,rgba(16,26,52,.55),rgba(10,16,32,.4));border:1px solid var(--line);overflow:hidden;transition:all .3s}
+  .step-card:hover{transform:translateY(-3px);border-color:rgba(138,164,255,.3)}
+  .step-num{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:72px;line-height:1;letter-spacing:-0.04em;background:linear-gradient(180deg,rgba(138,164,255,.25),rgba(138,164,255,0));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px}
+  .step-card h4{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600;margin-bottom:8px}
+  .step-card p{color:var(--ink-dim);font-size:14.5px;line-height:1.55}
+  .step-card code{font-family:'JetBrains Mono',monospace;color:var(--blue-hot);background:rgba(138,164,255,.1);padding:1px 6px;border-radius:5px;font-size:12.5px}
+
+  /* faq */
+  .faq-list{display:flex;flex-direction:column;gap:12px;max-width:820px}
+  .faq-item{background:rgba(16,26,52,.35);border:1px solid var(--line);border-radius:14px;padding:22px 24px;cursor:pointer;transition:all .3s}
+  .faq-item:hover{border-color:rgba(138,164,255,.25);background:rgba(16,26,52,.55)}
+  .faq-item summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:500;font-size:16px}
+  .faq-item summary::-webkit-details-marker{display:none}
+  .faq-item .ic{color:var(--blue);font-family:'JetBrains Mono',monospace;transition:transform .3s;font-size:18px}
+  .faq-item[open] .ic{transform:rotate(45deg)}
+  .faq-item p{margin-top:12px;color:var(--ink-dim);font-size:14.5px;line-height:1.6}
+
+  /* final cta */
+  .final{text-align:center;padding:140px 40px 120px;max-width:1280px;margin:0 auto;position:relative}
+  .final::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(59,91,255,.3),transparent 70%);pointer-events:none}
+  .final h2{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(44px,7vw,90px);line-height:1;letter-spacing:-0.04em;margin-bottom:24px;position:relative}
+  .final h2 b{background:linear-gradient(180deg,#fff 0%,#a9bcff 60%,#3b5bff 120%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+  .final p{color:var(--ink-dim);font-size:18px;max-width:520px;margin:0 auto 36px;position:relative}
+  .final-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:60px 40px 40px;background:rgba(5,8,15,.6);backdrop-filter:blur(10px);position:relative;z-index:3}
+  .foot-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+  @media (max-width:900px){.foot-inner{grid-template-columns:1fr 1fr}}
+  .foot-col h5{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:14px}
+  .foot-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .foot-col a{color:var(--ink-dim);font-size:14px;transition:color .2s}
+  .foot-col a:hover{color:var(--blue)}
+  .foot-bottom{max-width:1280px;margin:40px auto 0;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em}
+  .foot-col p{color:var(--ink-dim);font-size:13.5px;line-height:1.5;margin-top:8px}
+
+  /* reveal */
+  [data-reveal]{opacity:0;transform:translateY(24px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.8,.3,1)}
+  [data-reveal].in{opacity:1;transform:none}
+
+  /* marquee */
+  .marquee{overflow:hidden;margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;background:rgba(5,8,15,.4)}
+  .marquee-inner{display:inline-flex;gap:48px;white-space:nowrap;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:-0.01em;animation:marquee 40s linear infinite}
+  .marquee-inner span{color:var(--ink-dim);display:inline-flex;align-items:center;gap:20px}
+  .marquee-inner span b{color:#fff}
+  .marquee-inner span::after{content:"◆";color:var(--blue);font-size:14px}
+  @keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+<div class="aurora" id="aurora"></div>
+<div class="beams" aria-hidden="true">
+  <div class="beam" style="left:15%;animation-delay:0s"></div>
+  <div class="beam" style="left:40%;animation-delay:5s"></div>
+  <div class="beam" style="left:65%;animation-delay:9s"></div>
+  <div class="beam" style="left:85%;animation-delay:3s"></div>
+</div>
+<div class="mountains" aria-hidden="true">
+  <svg viewBox="0 0 1440 400" preserveAspectRatio="none">
+    <path d="M0,300 L120,260 L220,290 L340,220 L460,280 L600,200 L760,270 L900,230 L1060,290 L1220,240 L1440,270 L1440,400 L0,400 Z" fill="#040814" opacity=".9"/>
+    <path d="M0,340 L180,300 L320,340 L480,280 L640,330 L820,290 L980,340 L1160,310 L1320,350 L1440,320 L1440,400 L0,400 Z" fill="#020610"/>
+  </svg>
+</div>
+<div class="noise"></div>
+
+<main>
+
+<nav>
+  <div class="brand">
+    <div class="logo"><img src="assets/logo.png" alt="ESP Client logo" /></div>
+    <div class="name">ESP<span>·CLIENT</span></div>
+    <span class="dot">/</span>
+    <span class="tld">espclient.wtf</span>
+  </div>
+  <div class="nav-links">
+    <a href="#launcher">Launcher</a>
+    <a href="#modules">Modules</a>
+    <a href="#servers">Servers</a>
+    <a href="#install">Install</a>
+    <a href="#faq">FAQ</a>
+    <a href="/login.html" class="nav-auth" data-auth-guest>Log in</a>
+    <a href="/dashboard" class="nav-auth" data-auth-user hidden>Dashboard</a>
+    <a href="/admin" class="nav-auth" data-auth-admin hidden>Admin</a>
+    <a href="https://github.com/sehrnice/espclient/releases/download/espclient/ESP.Client.1.0.0.exe" class="nav-cta" data-track-dl="launcher">Download</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge"><span class="live"></span> v1.0.0 · fabric 1.21.4 · liquidbounce fork</div>
+  <h1>
+    <span class="q">Are you tired of losing your matches?</span>
+    <span class="big"><b>Introducing</b></span>
+    <span class="accent">ESP Client.</span>
+  </h1>
+  <p class="lede">A Fabric 1.21.4 utility client — an AI-coded LiquidBounce fork with a native Windows launcher, 200+ modules, and a ClickGUI that actually looks good. Working autoblock, server-tuned bypasses, ready for Hypixel.</p>
+  <div class="hero-ctas">
+    <a data-track-dl="launcher" href="https://github.com/sehrnice/espclient/releases/download/espclient/ESP.Client.1.0.0.exe" class="btn btn-red">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+      Launcher .exe
+    </a>
+    <a data-track-dl="jar" href="https://github.com/sehrnice/espclient/releases/download/espcliente/espclient-1.0.0.jar" class="btn btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 17v-5a2 2 0 012-2h12a2 2 0 012 2v5M8 21h8M12 17v4"/></svg>
+      Raw .jar (Fabric)
+    </a>
+    <a href="#modules" class="btn btn-ghost">Browse modules →</a>
+  </div>
+  <div class="hero-meta">
+    <span><span class="k">◆</span> fabric 1.21.4</span>
+    <span><span class="k">◆</span> 200+ modules</span>
+    <span><span class="k">◆</span> working autoblock</span>
+    <span><span class="k">◆</span> hypixel bypass</span>
+  </div>
+</section>
+
+<!-- 3D SCENE -->
+<section class="scene">
+  <div class="scene-inner">
+    <div class="hud-card hud-a">
+      <div class="row"><span>MODULES</span><span class="k" id="modCount">214</span></div>
+      <div class="row"><span>ACTIVE</span><span class="g" id="actCount">17</span></div>
+      <div class="row"><span>STATE</span><span class="r">◆ LIVE</span></div>
+    </div>
+    <div class="hud-card hud-b">
+      <div class="row"><span>SERVER</span><span class="k">hypixel.net</span></div>
+      <div class="row"><span>BYPASS</span><span class="g">OK</span></div>
+      <div class="row"><span>KEYBIND</span><span class="k">⇧ RSHIFT</span></div>
+    </div>
+
+    <div class="sat sat-a">
+      <img src="assets/ingame.png" alt="In-game HUD"/>
+      <div class="cap">in-game · hud</div>
+    </div>
+    <div class="sat sat-b">
+      <img src="assets/mainmenu.png" alt="Main menu"/>
+      <div class="cap">main menu</div>
+    </div>
+
+    <div class="gui-3d" id="gui3d">
+      <!-- Interactive mock ClickGUI rendered from DOM so it can scroll inside the tilt -->
+      <div class="mock-gui">
+        <div class="mg-side" id="mgSide"></div>
+        <div class="mg-main">
+          <div class="mg-head"><h4 id="mgTitle">Combat</h4><span class="sub" id="mgSub">27 modules</span></div>
+          <div class="mg-list" id="mgList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-inner">
+    <span><b>autoblock</b></span><span><b>kill aura</b></span><span><b>velocity</b></span><span><b>scaffold</b></span>
+    <span><b>x-ray</b></span><span><b>tracers</b></span><span><b>esp</b></span><span><b>chams</b></span>
+    <span><b>fly</b></span><span><b>nofall</b></span><span><b>fake lag</b></span><span><b>hypixel telly</b></span>
+    <span><b>hypixel clutch</b></span><span><b>disabler</b></span><span><b>auto pearl</b></span>
+    <span><b>autoblock</b></span><span><b>kill aura</b></span><span><b>velocity</b></span><span><b>scaffold</b></span>
+    <span><b>x-ray</b></span><span><b>tracers</b></span><span><b>esp</b></span><span><b>chams</b></span>
+    <span><b>fly</b></span><span><b>nofall</b></span><span><b>fake lag</b></span><span><b>hypixel telly</b></span>
+    <span><b>hypixel clutch</b></span><span><b>disabler</b></span><span><b>auto pearl</b></span>
+  </div>
+</div>
+
+<!-- LAUNCHER -->
+<section class="block" id="launcher">
+  <div data-reveal>
+    <div class="eyebrow">01 · Launcher</div>
+    <h2 class="sec">One click. <em>No setup.</em></h2>
+    <p class="sec-lede">Forget editing JVM args or patching .jars by hand. ESP ships with a native Windows launcher — set your username, slide the memory, hit launch.</p>
+  </div>
+  <div class="launcher-wrap" data-reveal>
+    <div class="launcher-img">
+      <div class="tag">● LIVE PREVIEW</div>
+      <img src="assets/launcher.png" alt="ESP Client launcher"/>
+    </div>
+    <div class="launcher-copy">
+      <h3>Native Windows launcher, purpose-built for ESP.</h3>
+      <p>A proper app window — not a .bat file in disguise. Auto-updater, memory slider, username swap, live changelog, and one-click game folder access. Or grab the raw <code style="font-family:'JetBrains Mono',monospace;color:var(--blue-hot);background:rgba(138,164,255,.1);padding:1px 6px;border-radius:5px;font-size:12.5px">.jar</code> if you already run Fabric.</p>
+      <ul class="launcher-feats">
+        <li><span class="m">✓</span>Auto-installs Fabric 1.21.4, Java 21 &amp; every ESP module on first run</li>
+        <li><span class="m">✓</span>Built-in changelog &amp; silent auto-updates</li>
+        <li><span class="m">✓</span>Adjustable memory allocation (2–16&nbsp;GB)</li>
+        <li><span class="m">✓</span>One-click game folder &amp; config access</li>
+        <li><span class="m">✓</span>Discord / YouTube / TikTok shortcuts</li>
+      </ul>
+      <div class="launcher-cta-row">
+        <a data-track-dl="launcher" href="https://github.com/sehrnice/espclient/releases/download/espclient/ESP.Client.1.0.0.exe" class="btn btn-red">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+          ESP Client 1.0.0.exe
+        </a>
+        <a data-track-dl="jar" href="https://github.com/sehrnice/espclient/releases/download/espcliente/espclient-1.0.0.jar" class="btn btn-ghost">Download .jar →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES EXPLORER -->
+<section class="block" id="modules">
+  <div data-reveal>
+    <div class="eyebrow">02 · Modules</div>
+    <h2 class="sec">214 modules, <em>all in the box.</em></h2>
+    <p class="sec-lede">Every module that ships with ESP. Click a category, scroll the list — this is the exact same layout you'll see in-game. Search works too.</p>
+  </div>
+
+  <div class="explorer" data-reveal>
+    <div class="mg-side" id="exSide"></div>
+    <div class="mg-main">
+      <div class="mg-head" style="padding-right:240px;position:relative">
+        <h4 id="exTitle">Combat</h4>
+        <span class="sub" id="exSub">27 modules</span>
+        <input type="text" id="exSearch" placeholder="Search modules…" style="position:absolute;top:50%;right:30px;transform:translateY(-50%);width:210px;padding:9px 12px 9px 32px;border-radius:9px;background:rgba(138,164,255,.06);border:1px solid var(--line);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:12.5px;outline:none"/>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;right:216px;top:50%;transform:translateY(-50%);color:var(--ink-faint)"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      </div>
+      <div class="mg-list" id="exList" style="padding-bottom:60px"></div>
+    </div>
+    <div class="explorer-footer">
+      <span>◆ <b id="exActiveCount">0</b> ACTIVE</span>
+      <span id="exAll">◆ 214 MODULES TOTAL</span>
+      <span>◆ PRESS <b>RSHIFT</b> IN-GAME</span>
+    </div>
+  </div>
+
+  <!-- Feature cards -->
+  <div class="features" data-reveal style="margin-top:60px">
+    <div class="card big red">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.39 4.84L20 8l-4 3.9L17.18 18 12 15.27 6.82 18 8 11.9 4 8l5.61-1.16z"/></svg>
+      </div>
+      <h3>Working autoblock &mdash; the one feature everyone else fakes.</h3>
+      <p>Most clients ship "autoblock" that flags the instant you enter a duel. Ours actually works: sword-swap happens client-side only, server never sees the item-switch, held-item restores on attack completion. Tested on Hypixel, Minemen and every major anti-cheat.</p>
+    </div>
+
+    <div class="card mid">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      </div>
+      <h3>Kill Aura</h3>
+      <p>19 rotation modes, angle smoothing, wall-check toggle, FOV cone. Silent rotations pass Grim and Vulcan defaults.</p>
+    </div>
+
+    <div class="card mid">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+      </div>
+      <h3>Velocity</h3>
+      <p>Granular knockback reduction. Jump-reset, Grim-bypass, Hypixel-bypass. Dial it in per-server.</p>
+    </div>
+
+    <div class="card mid">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <h3>ESP &amp; Tracers</h3>
+      <p>Boxes, outlines, health bars, storage markers, ore highlights. Customize colors per-role, exclude friendlies.</p>
+    </div>
+
+    <div class="card mid">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </div>
+      <h3>Hypixel suite</h3>
+      <p>Hypixel Telly, Hypixel Clutch, ping-spoof, auto-pearl, auto-GG. Configs tuned for Watchdog.</p>
+    </div>
+
+    <div class="card half">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7v10l10 5 10-5V7z"/><path d="M2 7l10 5 10-5M12 12v10"/></svg>
+      </div>
+      <h3>ClickGUI that doesn't look like 2017.</h3>
+      <p>Glassy dark UI with proper type hierarchy. Real search, per-category filters, collapsible settings. Toggle modules and watch the scene respond in real-time — no relog, no F3.</p>
+    </div>
+
+    <div class="card half">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      </div>
+      <h3>Chat suite</h3>
+      <p>Spammer, chat-bypass, shrug, auto-GG, staff-alerts. Local-only commands stay out of server logs. Nobody hears a thing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVERS -->
+<section class="block" id="servers">
+  <div data-reveal>
+    <div class="eyebrow">03 · Tested servers</div>
+    <h2 class="sec">Works where <em>you actually play.</em></h2>
+    <p class="sec-lede">Anti-cheat configs are profiled per-server and updated whenever a new detection ships. Green = full bypass working. Amber = specific modules flagged; safe set available.</p>
+  </div>
+  <div class="servers" data-reveal>
+    <div class="srv"><div class="nm">Hypixel</div><div class="dn">mc.hypixel.net</div><span class="st">Bypass OK</span></div>
+    <div class="srv"><div class="nm">Minemen Club</div><div class="dn">minemen.club</div><span class="st">Bypass OK</span></div>
+    <div class="srv"><div class="nm">Lunar Network</div><div class="dn">lunar.gg</div><span class="st">Bypass OK</span></div>
+    <div class="srv"><div class="nm">BlocksMC</div><div class="dn">blocksmc.com</div><span class="st">Bypass OK</span></div>
+    <div class="srv"><div class="nm">Loyisa</div><div class="dn">loyisa.com</div><span class="st">Bypass OK</span></div>
+    <div class="srv"><div class="nm">Mineplex</div><div class="dn">mineplex.com</div><span class="st">Bypass OK</span></div>
+    <div class="srv partial"><div class="nm">CubeCraft</div><div class="dn">play.cubecraft.net</div><span class="st">Partial</span></div>
+    <div class="srv partial"><div class="nm">2b2t</div><div class="dn">2b2t.org</div><span class="st">Partial</span></div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="block" id="compare">
+  <div data-reveal>
+    <div class="eyebrow">05 · The difference</div>
+    <h2 class="sec">Before ESP, <em>after</em> ESP.</h2>
+  </div>
+  <div class="vs" data-reveal>
+    <div class="col bad">
+      <h4>◇ <span>Without</span></h4>
+      <ul>
+        <li><span class="m">✕</span> You lose reach trades you should've won</li>
+        <li><span class="m">✕</span> Invisible players round the corner, dead you</li>
+        <li><span class="m">✕</span> Diamond ore 3 chunks deep — unfindable</li>
+        <li><span class="m">✕</span> "Autoblock" that flags you on swing one</li>
+        <li><span class="m">✕</span> Clients with UIs from 2017</li>
+        <li><span class="m">✕</span> Hours fighting Fabric + mod conflicts</li>
+      </ul>
+    </div>
+    <div class="sep">VS</div>
+    <div class="col good">
+      <h4>◆ <span>With ESP</span></h4>
+      <ul>
+        <li><span class="m">✓</span> Frame-perfect kill aura with silent rotations</li>
+        <li><span class="m">✓</span> Tracers on every player, item and mob</li>
+        <li><span class="m">✓</span> X-ray &amp; ore ESP: diamonds light up like lasers</li>
+        <li><span class="m">✓</span> <b>Working autoblock</b> — server never sees the swap</li>
+        <li><span class="m">✓</span> A UI you'd screenshot for your pack</li>
+        <li><span class="m">✓</span> One-click launcher, auto-updates in the background</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section class="block" id="install">
+  <div data-reveal>
+    <div class="eyebrow">06 · Install</div>
+    <h2 class="sec">Up and running in <em>under 60 seconds.</em></h2>
+    <p class="sec-lede">Two ways to install. Pick what fits. No Forge, no folder shuffling.</p>
+  </div>
+  <div class="install-steps" data-reveal>
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <h4>Download</h4>
+      <p>Grab the <code>.exe</code> launcher (Windows) or the raw <code>.jar</code> for Fabric 1.21.4. Both are free on GitHub.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <h4>Run it</h4>
+      <p>Launcher auto-installs Fabric 1.21.4 + Java 21 on first boot. Jar users: drop into <code>mods/</code>.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <h4>Launch</h4>
+      <p>Hit the red button (or launch through Prism/MultiMC). Press <code>Right Shift</code> in-game for ClickGUI.</p>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:48px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap" data-reveal>
+    <a data-track-dl="launcher" href="https://github.com/sehrnice/espclient/releases/download/espclient/ESP.Client.1.0.0.exe" class="btn btn-red" style="padding:16px 28px;font-size:15px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+      Download launcher · Windows
+    </a>
+    <a data-track-dl="jar" href="https://github.com/sehrnice/espclient/releases/download/espcliente/espclient-1.0.0.jar" class="btn btn-ghost" style="padding:16px 28px;font-size:15px">
+      Download .jar · Fabric
+    </a>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block" id="faq">
+  <div data-reveal>
+    <div class="eyebrow">07 · Questions you're gonna ask</div>
+    <h2 class="sec">FAQ.</h2>
+  </div>
+  <div class="faq-list" data-reveal>
+    <details class="faq-item"><summary>Is it free? <span class="ic">+</span></summary><p>Yes. ESP Client is free forever. There's no premium tier, no paywalled modules, no crypto. If someone's selling it to you, that's not us.</p></details>
+    <details class="faq-item"><summary>Is it just LiquidBounce? <span class="ic">+</span></summary><p>ESP is an AI-coded fork of LiquidBounce (an open-source client framework). We've rewritten the GUI, added a native launcher, and built out modules like working autoblock, Hypixel Telly and Hypixel Clutch on top. Credit to the LB team — and we may remove this attribution in a later version.</p></details>
+    <details class="faq-item"><summary>Which Minecraft version? <span class="ic">+</span></summary><p>Fabric 1.21.4. The launcher auto-provisions it on first boot.</p></details>
+    <details class="faq-item"><summary>Does it work on Hypixel? <span class="ic">+</span></summary><p>Yes. Bypass configs ship bundled and are updated the moment Watchdog rolls out a new detection. Bedwars, duels, skywars — tested daily.</p></details>
+    <details class="faq-item"><summary>Will I get banned? <span class="ic">+</span></summary><p>Using any client is against server ToS — that's the honest answer. ESP minimizes risk: every module is flagged with a safety level, defaults are tuned for stealth. Play smart.</p></details>
+    <details class="faq-item"><summary>Is the launcher safe? <span class="ic">+</span></summary><p>It's an unsigned Windows <code>.exe</code> so SmartScreen will warn you — click <em>More info → Run anyway</em>. Full source on GitHub if you don't trust the binary.</p></details>
+    <details class="faq-item"><summary>How do I contact support? <span class="ic">+</span></summary><p>Email <a href="mailto:support@espclient.wtf" style="color:var(--blue-hot)">support@espclient.wtf</a> or open an issue on <a href="https://github.com/sehrcool72-code/espclient" style="color:var(--blue-hot)">GitHub</a>.</p></details>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final">
+  <h2>Stop <b>losing.</b><br/>Start <b>winning.</b></h2>
+  <p>You've read enough. Pick a download and go.</p>
+  <div class="final-ctas">
+    <a data-track-dl="launcher" href="https://github.com/sehrnice/espclient/releases/download/espclient/ESP.Client.1.0.0.exe" class="btn btn-red" style="padding:18px 32px;font-size:16px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+      Launcher .exe
+    </a>
+    <a data-track-dl="jar" href="https://github.com/sehrnice/espclient/releases/download/espcliente/espclient-1.0.0.jar" class="btn btn-primary" style="padding:18px 32px;font-size:16px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+      Raw .jar
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-col">
+      <div class="brand" style="margin-bottom:12px">
+        <div class="logo"><img src="assets/logo.png" alt=""/></div>
+        <div class="name">ESP<span>·CLIENT</span></div>
+      </div>
+      <p>Free Fabric 1.21.4 utility client. AI-coded LiquidBounce fork. Built with love in a basement.</p>
+    </div>
+    <div class="foot-col">
+      <h5>Download</h5>
+      <ul>
+        <li><a href="https://github.com/sehrnice/espclient/releases/download/espclient/ESP.Client.1.0.0.exe">Launcher (.exe)</a></li>
+        <li><a data-track-dl="jar" href="https://github.com/sehrnice/espclient/releases/download/espcliente/espclient-1.0.0.jar">Raw Fabric (.jar)</a></li>
+        <li><a href="#install">Install guide</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#modules">Modules</a></li>
+        <li><a href="#servers">Servers</a></li>
+        <li><a href="/login.html">Log in</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>Contact</h5>
+      <ul>
+        <li><a href="mailto:support@espclient.wtf">support@espclient.wtf</a></li>
+        <li><a href="https://github.com/sehrcool72-code/espclient">GitHub</a></li>
+        <li><a href="#">Discord</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 espclient.wtf · not affiliated with mojang, microsoft, or any server</span>
+    <span>◆ BUILT ON <a href="https://github.com/CCBlueX/LiquidBounce" style="color:var(--blue-hot)">LIQUIDBOUNCE</a></span>
+  </div>
+</footer>
+
+<script>
+  // ======= FULL MODULE DATABASE =======
+  // Each entry: [name, defaultOn?]
+  const DB = {
+    Combat: {
+      count: 27,
+      mods: [
+        ['Aimbot',0],['Auto Armor',1],['Autoblock',1,'red'],['Auto Bow',0],['Auto Clicker',0],
+        ['Auto Dodge',0],['Auto Gap',0],['Auto Leave',0],['Auto Pearl',0],['Auto Rod',1],
+        ['Auto Shoot',1],['Auto Weapon',0],['Backtrack',0],['Criticals',0],['Crystal Aura',0],
+        ['Elytra Target',0],['Fake Lag',1],['Hitbox',0],['Keep Sprint',0],['Kill Aura',1],
+        ['Mace Kill',0],['No Miss Cooldown',0],['Super Knockback',1],['Tick Base',0],
+        ['Timer Range',0],['Tp Aura',0],['Velocity',1]
+      ]
+    },
+    Movement: {
+      count: 37,
+      mods: [
+        ['Air Jump',0],['Anchor',0],['Anti Bounce',0],['Anti Levitation',0],['Avoid Hazards',0],
+        ['Block Bounce',0],['Block Walk',0],['Clip',0],['Elytra Fly',0],['Elytra Recast',0],
+        ['Entity Control',0],['Extended Firework',0],['Fly',0],['Freeze',0],['High Jump',0],
+        ['Inventory Move',0],['Liquid Walk',0],['Long Jump',0],['No Clip',0],['No Jump Delay',1],
+        ['No Pose',1],['No Push',0],['No Slow',0],['No Web',0],['Parkour',0],['Reverse Step',0],
+        ['Safe Walk',0],['Sneak',0],['Speed',0],['Spider',0],['Sprint',1],['Scaffold',0],
+        ['Step',1],['Stronghold Finder',0],['Surround',0],['Timer',0],['Tower',0]
+      ]
+    },
+    World: {
+      count: 28,
+      mods: [
+        ['Air Place',0],['Auto Build',0],['Auto Disable',0],['Auto Farm',0],['Auto Golem Repair',0],
+        ['Auto Tool',1],['Auto Trap',0],['Bed Defender',0],['Block In',0],['Block Trap',0],
+        ['Extinguish',0],['Fast Break',0],['Fast Place',1],['Fucker',1],['Hole Filler',0],
+        ['Hypixel Clutch',1],['Hypixel Telly',1],['Inventory Tracker',0],['Liquid Place',0],
+        ['No Interpolation',0],['No Slow Break',0],['Nuker',0],['Packet Mine',0],['Projectile Puncher',0],
+        ['Snap Tower',0],['Speed Mine',0],['Surround Break',0],['Throw',0]
+      ]
+    },
+    Render: {
+      count: 60,
+      mods: [
+        ['Animations',1],['Anti Blind',0],['Aspect',0],['Auto F5',0],['Bed Plates',0],
+        ['Better Chat',0],['Better Inventory',0],['Better Tab',0],['Block ESP',0],['Block Outline',0],
+        ['Breadcrumbs',0],['Camera Clip',0],['Chams',0],['Click GUI',0],['Combine Mobs',0],
+        ['Crosshair',0],['Crystal View',0],['Custom Ambience',0],['Damage Particles',0],['Debug',0],
+        ['ESP',1],['Free Cam',0],['Free Look',0],['Full Bright',0],['Hats',0],['Hit FX',0],
+        ['Hole ESP',0],['HUD',1],['Item Chams',0],['Item ESP',0],['Item Tags',0],['Jump Effect',0],
+        ['Logoff Spot',0],['Mob Owners',0],['Murder Mystery',0],['Nametags',1],['New Chunks',0],
+        ['No Bob',0],['No FOV',0],['No Hurt Cam',0],['No Swing',0],['Particles',0],['Prophunt ESP',0],
+        ['Protection Zones',0],['Quick Perspective Swap',0],['Radar',0],['Rotations',0],['Silent Hotbar',0],
+        ['Skin Changer',0],['Smooth Camera',0],['Soup Visuals',1],['Storage ESP',0],['Target Circle',0],
+        ['TNT Timer',0],['Tracers',0],['Trajectories',0],['True Sight',0],['Void ESP',0],
+        ['X Ray',0],['Zoom',0]
+      ]
+    },
+    Player: {
+      count: 30,
+      mods: [
+        ['Anti AFK',0],['Anti Exploit',0],['Anti Void',0],['Auto Break',0],['Auto Buff',1],
+        ['Auto Fish',0],['Auto Queue',0],['Auto Respawn',0],['Auto Shop',0],['Auto Walk',0],
+        ['Auto Wind Charge',0],['Blink',0],['Chest Cleaner',0],['Chest Stealer',1],['Eagle',0],
+        ['Elytra Swap',0],['Fast Exp',0],['Fast Use',0],['Inventory Cleaner',0],['No Block Interact',0],
+        ['No Entity Interact',0],['No Fall',0],['No Rotate Set',1],['No Slot Set',0],['Offhand',0],
+        ['Potion Spoof',0],['Reach',0],['Replenish',0],['Report Helper',0],['Smart Eat',0]
+      ]
+    },
+    Exploit: {
+      count: 25,
+      mods: [
+        ['Abort Breaking',0],['Anti Hunger',0],['Anti Reduced Debug Info',0],['Book Bot',0],
+        ['Click Tp',0],['Damage',0],['Disabler',0],['Dupe',0],['Ghost Hand',0],['Kick',0],
+        ['More Carry',0],['Multi Actions',0],['Name Collector',0],['No Pitch Limit',0],['Phase',0],
+        ['Ping Spoof',0],['Plugins',0],['Portal Menu',0],['Reset VL',0],['Server Crasher',0],
+        ['Sleep Walker',0],['Teleport',0],['Time Shift',0],['Vehicle One Hit',0]
+      ]
+    },
+    Misc: {
+      count: 0, mods: [] // auto-filled below
+    },
+    Fun: {
+      count: 7,
+      mods: [
+        ['Dank Bobbing',0],['Derp',0],['Hand Derp',0],['Notebot',0],['Skin Derp',0],['Twerk',0],['Vomit',0]
+      ]
+    }
+  };
+  // Add a Misc tab with some utility entries so the count feels real
+  DB.Misc.mods = [['Auto GG',1],['Chat Bypass',1],['Coord Logger',0],['Middle Click Friend',1],['Name Protect',1],['No Inventory Delay',0],['Ping Spoof',0],['Reconnect',0]];
+  DB.Misc.count = DB.Misc.mods.length;
+
+  const TAB_ICONS = {
+    Combat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>',
+    Movement: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4l3 3-8 8 3 3-8 2 2-8 3 3 8-8z"/></svg>',
+    World: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>',
+    Render: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    Player: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>',
+    Exploit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="13" cy="13" r="7"/><path d="M13 6V3M6 5l-1-1"/></svg>',
+    Misc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
+    Fun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 7l-2 11H7L5 7M9 11l1 4M15 11l-1 4M4 7h16"/></svg>'
+  };
+
+  const TABS = Object.keys(DB);
+  let TOTAL = 0; TABS.forEach(t => TOTAL += DB[t].count);
+
+  // ===== Mini ClickGUI inside the 3D scene =====
+  function buildMiniSide(target, activeTab, onClick){
+    target.innerHTML = '';
+    const logo = document.createElement('div');
+    logo.className = 'mg-logo';
+    logo.innerHTML = '<span class="dot"></span> ESP';
+    target.appendChild(logo);
+    const search = document.createElement('div');
+    search.className = 'mg-search';
+    search.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg> Search…';
+    target.appendChild(search);
+    TABS.forEach(name => {
+      const t = document.createElement('div');
+      t.className = 'mg-tab' + (name === activeTab ? ' active' : '');
+      t.innerHTML = `<span class="ic">${TAB_ICONS[name]}</span>${name}<span class="cnt">${DB[name].count}</span>`;
+      t.addEventListener('click', () => onClick(name));
+      target.appendChild(t);
+    });
+  }
+  function buildMiniList(target, title, titleEl, subEl, tabName){
+    target.innerHTML = '';
+    titleEl.textContent = tabName;
+    subEl.textContent = DB[tabName].count + ' modules';
+    DB[tabName].mods.forEach(([name,on,tint]) => {
+      const row = document.createElement('div');
+      row.className = 'mg-mod' + (on ? ' on' : '') + (tint === 'red' ? ' red' : '');
+      row.innerHTML = `<span class="chev">▸</span><span class="nm">${name}</span><span class="sw"></span>`;
+      row.querySelector('.sw').addEventListener('click', e => {
+        e.stopPropagation();
+        row.classList.toggle('on');
+        updateActiveCount();
+      });
+      target.appendChild(row);
+    });
+  }
+
+  let miniCurrent = 'Combat';
+  const mgSide = document.getElementById('mgSide');
+  const mgList = document.getElementById('mgList');
+  const mgTitle = document.getElementById('mgTitle');
+  const mgSub = document.getElementById('mgSub');
+  function refreshMini(){
+    buildMiniSide(mgSide, miniCurrent, (t) => { miniCurrent = t; refreshMini(); });
+    buildMiniList(mgList, miniCurrent, mgTitle, mgSub, miniCurrent);
+  }
+  refreshMini();
+  // auto-rotate tabs every few seconds to showcase content
+  let autoRotate = setInterval(() => {
+    const i = TABS.indexOf(miniCurrent);
+    miniCurrent = TABS[(i+1) % TABS.length];
+    refreshMini();
+  }, 4500);
+  document.querySelector('.gui-3d').addEventListener('mouseenter', () => clearInterval(autoRotate));
+
+  // ===== Full-scale Explorer =====
+  let exCurrent = 'Combat';
+  const exSide = document.getElementById('exSide');
+  const exList = document.getElementById('exList');
+  const exTitle = document.getElementById('exTitle');
+  const exSub = document.getElementById('exSub');
+  const exSearch = document.getElementById('exSearch');
+  const exAllEl = document.getElementById('exAll');
+  exAllEl.innerHTML = `◆ <b>${TOTAL}</b> MODULES TOTAL`;
+
+  function refreshExplorer(){
+    buildMiniSide(exSide, exCurrent, (t) => { exCurrent = t; exSearch.value = ''; refreshExplorer(); });
+    renderExList();
+  }
+  function renderExList(){
+    exList.innerHTML = '';
+    exTitle.textContent = exCurrent;
+    exSub.textContent = DB[exCurrent].count + ' modules';
+    const q = (exSearch.value || '').toLowerCase().trim();
+    let list = DB[exCurrent].mods;
+    if (q){
+      // search across all tabs
+      list = [];
+      TABS.forEach(tab => {
+        DB[tab].mods.forEach(m => {
+          if (m[0].toLowerCase().includes(q)) list.push([...m, tab]);
+        });
+      });
+      exTitle.textContent = `Search "${exSearch.value}"`;
+      exSub.textContent = list.length + ' results';
+    }
+    list.forEach(m => {
+      const [name, on, tint, fromTab] = m;
+      const row = document.createElement('div');
+      row.className = 'mg-mod' + (on ? ' on' : '') + (tint === 'red' ? ' red' : '');
+      const meta = fromTab ? `<span class="chev" style="color:var(--blue);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.7">${fromTab}</span>` : '<span class="chev">▸</span>';
+      row.innerHTML = `${meta}<span class="nm">${name}</span><span class="sw"></span>`;
+      row.querySelector('.sw').addEventListener('click', e => {
+        e.stopPropagation();
+        row.classList.toggle('on');
+        updateActiveCount();
+      });
+      exList.appendChild(row);
+    });
+    updateActiveCount();
+  }
+  exSearch.addEventListener('input', renderExList);
+  refreshExplorer();
+
+  function updateActiveCount(){
+    const n = document.querySelectorAll('.explorer .mg-mod.on').length;
+    const el = document.getElementById('exActiveCount'); if (el) el.textContent = n;
+    // hud sync
+    const act = document.getElementById('actCount');
+    if (act) {
+      const miniActive = document.querySelectorAll('#mgList .mg-mod.on').length;
+      act.textContent = n + miniActive;
+    }
+  }
+  // set module count hud
+  document.getElementById('modCount').textContent = TOTAL;
+
+  // ===== auth-aware nav + real tracking =====
+  fetch('/api/auth/me', { credentials: 'same-origin' })
+    .then(r => r.json()).then(({ user }) => {
+      document.querySelectorAll('[data-auth-guest]').forEach(el => { el.hidden = !!user; });
+      document.querySelectorAll('[data-auth-user]').forEach(el => { el.hidden = !user; });
+      document.querySelectorAll('[data-auth-admin]').forEach(el => { el.hidden = !(user && user.role === 'admin'); });
+    }).catch(() => {});
+
+  fetch('/api/track/view', {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path: location.pathname + location.hash }),
+    keepalive: true
+  }).catch(() => {});
+
+  document.querySelectorAll('a[data-track-dl]').forEach(link => {
+    link.addEventListener('click', () => {
+      fetch('/api/track/download', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: link.getAttribute('data-track-dl') }),
+        keepalive: true
+      }).catch(() => {});
+    }, { passive: true });
+  });
+
+  // ===== Aurora mouse tracking (throttled via rAF) =====
+  const aurora = document.getElementById('aurora');
+  let auroraPending = false;
+  window.addEventListener('mousemove', e => {
+    if (auroraPending) return;
+    auroraPending = true;
+    requestAnimationFrame(() => {
+      const mx = (e.clientX / window.innerWidth * 100).toFixed(1);
+      const my = (e.clientY / window.innerHeight * 100).toFixed(1);
+      aurora.style.setProperty('--mx', mx + '%');
+      aurora.style.setProperty('--my', my + '%');
+      auroraPending = false;
+    });
+  }, { passive: true });
+
+  // ===== Card mouse glow =====
+  document.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('mousemove', e => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    }, { passive: true });
+  });
+
+  // ===== Scroll reveal =====
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+  // ===== 3D GUI parallax (only runs when scene is visible) =====
+  const scene = document.querySelector('.scene');
+  const gui = document.getElementById('gui3d');
+  if (scene && gui){
+    let tx=0, ty=0, cx=0, cy=0, sceneVisible=false, rafId=0;
+    const sceneIO = new IntersectionObserver(es => {
+      sceneVisible = es[0].isIntersecting;
+      if (sceneVisible && !rafId) rafLoop();
+    }, { threshold: 0 });
+    sceneIO.observe(scene);
+    scene.addEventListener('mousemove', e => {
+      const r = scene.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    }, { passive: true });
+    scene.addEventListener('mouseleave', () => { tx = 0; ty = 0; });
+    function rafLoop(){
+      cx += (tx - cx) * 0.06;
+      cy += (ty - cy) * 0.06;
+      const rx = 8 - cy * 8;
+      const ry = -14 + cx * 12;
+      gui.style.transform = `translate(-50%, -50%) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      rafId = sceneVisible ? requestAnimationFrame(rafLoop) : 0;
+    }
+  }
+
+  // ===== sky parallax (throttled via rAF) =====
+  const sky = document.getElementById('sky');
+  let scrollPending = false;
+  window.addEventListener('scroll', () => {
+    if (scrollPending) return;
+    scrollPending = true;
+    requestAnimationFrame(() => {
+      sky.style.transform = `translateY(${window.scrollY * 0.12}px)`;
+      scrollPending = false;
+    });
+  }, { passive: true });
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dashboard · ESP Client</title>
+<meta name="description" content="Your ESP Client dashboard — downloads, announcements, and quick actions." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/js/app.css">
+</head>
+<body>
+<div class="bg"></div>
+<div class="noise"></div>
+
+<main>
+  <div class="topbar">
+    <a class="brand" href="/">
+      <div class="logo"><img src="/assets/logo.png" alt=""></div>
+      <div class="name">ESP<span>·CLIENT</span></div>
+      <span class="tld">/ dashboard</span>
+    </a>
+    <div class="top-links">
+      <a href="/">Home</a>
+      <a href="#" id="adminLink" style="display:none">Admin</a>
+      <span class="who" id="whoami">—</span>
+      <button type="button" class="logout" data-logout>Log out</button>
+    </div>
+  </div>
+
+  <div class="dash enter">
+    <!-- Hero -->
+    <div class="hero-card" data-reveal>
+      <div class="avatar" id="avatar">—</div>
+      <div>
+        <span class="section-eyebrow" style="margin:0 0 6px">Welcome back</span>
+        <h1 id="hi" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:32px;letter-spacing:-0.025em;line-height:1.1">—</h1>
+        <p id="welcomeMsg" style="color:var(--ink-dim);margin-top:8px;max-width:480px;font-size:14.5px;line-height:1.55">Everything from the team lands here — announcements, new builds, and the latest client links.</p>
+      </div>
+      <div class="hero-card-meta" style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)">
+        <span id="roleBadge" class="pill">USER</span>
+        <span>Member · <b id="since" style="color:var(--ink-dim)">—</b></span>
+        <span>Logins · <b id="k-logins" style="color:var(--ink-dim)">—</b></span>
+        <span>Downloads · <b id="k-downloads" style="color:var(--ink-dim)">—</b></span>
+      </div>
+    </div>
+
+    <!-- Announcements -->
+    <span class="section-eyebrow">Announcements</span>
+    <div id="annList"></div>
+
+    <!-- Version + Discord -->
+    <span class="section-eyebrow">Client</span>
+    <div class="version-row" data-reveal>
+      <div>
+        <div class="label">Latest release</div>
+        <div class="ver" id="versionLabel">—</div>
+      </div>
+      <span class="tag">stable</span>
+    </div>
+
+    <div style="margin-top:12px" id="discordWrap"></div>
+
+    <!-- Quick actions -->
+    <span class="section-eyebrow">Quick actions</span>
+    <div class="actions" data-reveal>
+      <a href="/#launcher" class="action-btn primary">
+        <span class="ab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m6 11 6 6 6-6"/><path d="M5 21h14"/></svg></span>
+        <span><strong style="display:block;font-size:13.5px">Download launcher</strong><small style="color:rgba(255,255,255,.75);font-size:11px">Installer + auto-update</small></span>
+      </a>
+      <a href="/#modules" class="action-btn">
+        <span class="ab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+        <span><strong style="display:block;font-size:13.5px">Browse modules</strong><small style="color:var(--ink-dim);font-size:11px">Combat · Movement · Render</small></span>
+      </a>
+      <a href="/#install" class="action-btn">
+        <span class="ab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v6H4z"/><path d="M4 14h16v6H4z"/><path d="M8 7h.01"/><path d="M8 17h.01"/></svg></span>
+        <span><strong style="display:block;font-size:13.5px">Install guide</strong><small style="color:var(--ink-dim);font-size:11px">Fabric · Minecraft 1.21.4</small></span>
+      </a>
+    </div>
+
+    <!-- GitHub link -->
+    <span class="section-eyebrow">Source &amp; issues</span>
+    <a class="link-card" id="githubLink" data-reveal href="#" target="_blank" rel="noopener">
+      <span class="lc-ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></span>
+      <span class="lc-body">
+        <strong>GitHub repository</strong>
+        <small id="ghUrl">—</small>
+      </span>
+      <span class="lc-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></span>
+    </a>
+  </div>
+</main>
+
+<script type="module">
+import { api, wireLogout, fmt, timeAgo, revealOnScroll } from '/js/app.js';
+
+wireLogout();
+revealOnScroll();
+
+const byId = id => document.getElementById(id);
+
+function toneIcon(tone) {
+  if (tone === 'event')  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg>';
+  if (tone === 'warn')   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.1 18.1a2 2 0 0 0 1.7 3h16.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+  if (tone === 'danger') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderAnnouncements(list) {
+  const box = byId('annList');
+  if (!list.length) {
+    box.innerHTML = '<div class="ann-empty">No announcements yet — quiet day.</div>';
+    return;
+  }
+  box.innerHTML = list.map(a => `
+    <article class="ann tone-${a.tone || 'info'}">
+      <span class="icon">${toneIcon(a.tone)}</span>
+      <div class="body">
+        <h4>${escapeHtml(a.title)} ${a.pinned ? '<span class="pin">pinned</span>' : ''}</h4>
+        <p>${escapeHtml(a.body)}</p>
+      </div>
+      <span class="when">${timeAgo(a.created_at)}</span>
+    </article>
+  `).join('');
+}
+
+function renderDiscord(url) {
+  const wrap = byId('discordWrap');
+  if (!url) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = `
+    <div class="discord" data-reveal>
+      <h3>Join the Discord</h3>
+      <p>Help, bug reports, sneak peeks of the next build, and everything in between. The fastest way to reach the team.</p>
+      <a class="discord-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener" style="margin-top:14px">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 16.1 3l-.2.4a15 15 0 0 0-4 .9 15 15 0 0 0-4-.9L7.7 3a19.8 19.8 0 0 0-4.2 1.4C1.3 9.6.6 14.6.9 19.6a20 20 0 0 0 6 3l.6-1a14 14 0 0 1-2.2-1l.2-.1a14 14 0 0 0 12.8 0l.2.1a14 14 0 0 1-2.2 1l.6 1a20 20 0 0 0 6-3c.4-5.7-.7-10.7-2.6-15.2zM8.5 16c-1.2 0-2.2-1.2-2.2-2.6C6.3 12 7.3 11 8.5 11c1.2 0 2.2 1.2 2.2 2.5 0 1.4-1 2.6-2.2 2.6zm7 0c-1.2 0-2.2-1.2-2.2-2.6 0-1.3 1-2.5 2.2-2.5 1.2 0 2.2 1.2 2.2 2.5 0 1.4-1 2.6-2.2 2.6z"/></svg>
+        Open Discord invite
+      </a>
+    </div>`;
+}
+
+(async () => {
+  const { user, downloads, announcements, settings } = await api('/api/me/overview');
+  const letter = (user.username || '?').charAt(0).toUpperCase();
+
+  byId('avatar').textContent = letter;
+  byId('hi').innerHTML = `Hey, <span style="background:linear-gradient(135deg,#7e9bfa,#6ec8f5);-webkit-background-clip:text;background-clip:text;color:transparent">${escapeHtml(user.username)}</span>.`;
+  byId('whoami').innerHTML = 'Signed in as <b>' + escapeHtml(user.username) + '</b>';
+  byId('since').textContent = user.created_at ? new Date(user.created_at + 'Z').toLocaleDateString() : '—';
+  byId('k-logins').textContent = fmt(user.login_count);
+  byId('k-downloads').textContent = fmt(downloads);
+
+  const roleBadge = byId('roleBadge');
+  roleBadge.textContent = user.role.toUpperCase();
+  if (user.role === 'admin') {
+    roleBadge.style.background = 'linear-gradient(135deg,rgba(240,77,94,.15),rgba(240,77,94,.06))';
+    roleBadge.style.borderColor = 'rgba(240,77,94,.35)';
+    roleBadge.style.color = '#ff8a95';
+    const link = byId('adminLink');
+    link.style.display = '';
+    link.href = '/admin';
+  }
+
+  if (settings.welcome_message) byId('welcomeMsg').textContent = settings.welcome_message;
+  byId('versionLabel').textContent = settings.latest_version ? 'ESP Client ' + settings.latest_version : 'ESP Client';
+
+  const gh = byId('githubLink');
+  if (settings.github_url) {
+    gh.href = settings.github_url;
+    document.getElementById('ghUrl').textContent = settings.github_url.replace(/^https?:\/\//, '');
+  } else {
+    gh.style.display = 'none';
+  }
+
+  renderDiscord(settings.discord_url);
+  renderAnnouncements(announcements);
+})().catch(err => {
+  if (err.status === 401) location.href = '/login.html?next=' + encodeURIComponent('/dashboard');
+});
+</script>
+</body>
+</html>

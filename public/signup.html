@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sign up · ESP Client</title>
+<meta name="description" content="Create a free ESP Client account to track downloads and access the dashboard." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/js/app.css">
+</head>
+<body>
+<div class="bg"></div>
+<div class="noise"></div>
+
+<main>
+  <div class="topbar">
+    <a class="brand" href="/">
+      <div class="logo"><img src="/assets/logo.png" alt=""></div>
+      <div class="name">ESP<span>·CLIENT</span></div>
+      <span class="tld">/ espclient.wtf</span>
+    </a>
+    <div class="top-links">
+      <a href="/">Home</a>
+      <a href="/login.html">Have an account? Log in →</a>
+    </div>
+  </div>
+
+  <div class="auth-wrap enter">
+    <section class="auth-copy">
+      <span class="auth-eyebrow">Create account</span>
+      <h1>One account.<br/>One <em>launcher.</em></h1>
+      <p>Accounts are free. Once you're in, your downloads and activity get tracked so you can see your own history — and so we can see what modules people actually use.</p>
+      <ul class="auth-facts">
+        <li>Your username is what appears to admins. Email stays private.</li>
+        <li>Passwords are hashed with bcrypt (12 rounds). They never hit disk in plaintext.</li>
+        <li>You can delete your account any time by emailing support.</li>
+      </ul>
+    </section>
+
+    <section class="auth-form-col">
+      <form class="auth-card" id="signupForm" autocomplete="on" novalidate>
+        <h2>Create account</h2>
+        <p class="sub">Takes about 10 seconds. No email verification step.</p>
+
+        <div class="form-field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required placeholder="yourname" minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]+">
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="at least 8 characters">
+            <button type="button" class="pw-toggle" aria-label="Toggle password visibility">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="pw-strength"><div class="bar" id="pwBar"></div></div>
+        </div>
+
+        <div class="form-msg" id="msg" role="status" aria-live="polite"></div>
+
+        <button type="submit" class="form-submit" id="submit">Create account</button>
+
+        <p class="auth-alt">Already have one? <a href="/login.html">Log in</a></p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { api, wirePwToggles } from '/js/app.js';
+
+wirePwToggles();
+
+const form = document.getElementById('signupForm');
+const msg = document.getElementById('msg');
+const btn = document.getElementById('submit');
+const pwBar = document.getElementById('pwBar');
+const pwInput = document.getElementById('password');
+
+// Password strength meter
+pwInput.addEventListener('input', () => {
+  const v = pwInput.value;
+  let score = 0;
+  if (v.length >= 8)  score++;
+  if (v.length >= 12) score++;
+  if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+  if (/[0-9]/.test(v)) score++;
+  if (/[^a-zA-Z0-9]/.test(v)) score++;
+  const pct = Math.min(100, (score / 5) * 100);
+  const color = score <= 1 ? '#f04d5e' : score <= 2 ? '#f5c94a' : score <= 3 ? '#6ec8f5' : '#4de89b';
+  pwBar.style.width = pct + '%';
+  pwBar.style.background = color;
+});
+
+function setMsg(text, tone) {
+  msg.textContent = text || '';
+  msg.className = 'form-msg' + (tone ? ' ' + tone : '');
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  btn.disabled = true;
+  setMsg('Creating account…');
+  try {
+    const { user } = await api('/api/auth/signup', {
+      method: 'POST',
+      body: {
+        email: form.email.value,
+        username: form.username.value,
+        password: form.password.value
+      }
+    });
+    setMsg('You\'re in. Redirecting…', 'ok');
+    setTimeout(() => location.href = (user.role === 'admin' ? '/admin' : '/dashboard'), 300);
+  } catch (err) {
+    setMsg(err.message || 'Could not sign up.', 'err');
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

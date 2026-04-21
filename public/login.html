@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Log in · ESP Client</title>
+<meta name="description" content="Sign in to your ESP Client account to access your dashboard, downloads, and activity." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/js/app.css">
+</head>
+<body>
+<div class="bg"></div>
+<div class="noise"></div>
+
+<main>
+  <div class="topbar">
+    <a class="brand" href="/">
+      <div class="logo"><img src="/assets/logo.png" alt=""></div>
+      <div class="name">ESP<span>·CLIENT</span></div>
+      <span class="tld">/ espclient.wtf</span>
+    </a>
+    <div class="top-links">
+      <a href="/">Home</a>
+      <a href="/signup.html">Sign up →</a>
+    </div>
+  </div>
+
+  <div class="auth-wrap enter">
+    <section class="auth-copy">
+      <span class="auth-eyebrow">Sign in</span>
+      <h1>Welcome<br/><em>back.</em></h1>
+      <p>Log in to track your downloads, watch changelogs, and see your own client activity. Staff accounts land straight in the admin panel.</p>
+      <ul class="auth-facts">
+        <li>Sessions stay open for a week. Cookies are httpOnly.</li>
+        <li>Passwords are bcrypted — we can't read them, even if we wanted to.</li>
+        <li>Forgot your password? Ask the admin to reset it.</li>
+      </ul>
+    </section>
+
+    <section class="auth-form-col">
+      <form class="auth-card" id="loginForm" autocomplete="on" novalidate>
+        <h2>Log in</h2>
+        <p class="sub">Use the email or username you signed up with.</p>
+
+        <div class="form-field">
+          <label for="identifier">Email or username</label>
+          <input id="identifier" name="identifier" type="text" autocomplete="username" required placeholder="you@example.com">
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+            <button type="button" class="pw-toggle" aria-label="Toggle password visibility">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-msg" id="msg" role="status" aria-live="polite"></div>
+
+        <button type="submit" class="form-submit" id="submit">Sign in</button>
+
+        <p class="auth-alt">No account yet? <a href="/signup.html">Create one</a></p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { api, wirePwToggles } from '/js/app.js';
+
+wirePwToggles();
+
+const form = document.getElementById('loginForm');
+const msg = document.getElementById('msg');
+const btn = document.getElementById('submit');
+const params = new URLSearchParams(location.search);
+const next = params.get('next') || '';
+
+function setMsg(text, tone) {
+  msg.textContent = text || '';
+  msg.className = 'form-msg' + (tone ? ' ' + tone : '');
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  btn.disabled = true;
+  setMsg('Checking credentials…');
+  try {
+    const { user } = await api('/api/auth/login', {
+      method: 'POST',
+      body: { identifier: form.identifier.value, password: form.password.value }
+    });
+    setMsg('Welcome back, ' + user.username + '.', 'ok');
+    const dest = next && /^\/[a-zA-Z0-9_\-\/\.?\&=]*$/.test(next)
+      ? next
+      : (user.role === 'admin' ? '/admin' : '/dashboard');
+    setTimeout(() => location.href = dest, 250);
+  } catch (err) {
+    setMsg(err.message || 'Could not sign in.', 'err');
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

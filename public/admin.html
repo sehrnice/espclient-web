@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Admin · ESP Client</title>
+<meta name="description" content="ESP Client admin dashboard — user analytics, announcements, and site settings." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/js/app.css">
+</head>
+<body>
+<div class="bg"></div>
+<div class="noise"></div>
+
+<main>
+  <div class="topbar">
+    <a class="brand" href="/">
+      <div class="logo"><img src="/assets/logo.png" alt=""></div>
+      <div class="name">ESP<span>·CLIENT</span></div>
+      <span class="tld">/ admin</span>
+    </a>
+    <div class="top-links">
+      <a href="/">Home</a>
+      <a href="/dashboard">Dashboard</a>
+      <span class="pill">LIVE</span>
+      <span class="who" id="whoami">—</span>
+      <button type="button" class="logout" data-logout>Log out</button>
+    </div>
+  </div>
+
+  <div class="admin-shell">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sb-label">Navigation</div>
+      <div class="sb-item active" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Overview
+      </div>
+      <div class="sb-item" data-view="users">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Users
+        <span class="badge" id="sb-user-count">—</span>
+      </div>
+      <div class="sb-item" data-view="announcements">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Announcements
+      </div>
+      <div class="sb-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </div>
+    </aside>
+
+    <!-- Content area -->
+    <div class="admin-content">
+
+      <!-- ====== VIEW: Overview ====== -->
+      <div class="admin-view active" id="view-overview">
+        <div class="section-head">
+          <span class="eyebrow">Control center</span>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+            <h2>Live site activity.</h2>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-faint);letter-spacing:.06em;display:flex;align-items:center;gap:10px">
+              Last refresh <b id="refreshedAt" style="color:var(--ink)">—</b>
+              <button type="button" id="refresh" class="logout" style="font-size:11.5px;padding:5px 10px">Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi" data-reveal>
+            <span class="lbl">Registered users</span>
+            <span class="num" id="k-users">—</span>
+            <span class="delta"><b id="k-users-today">—</b> joined today</span>
+          </div>
+          <div class="kpi" data-reveal>
+            <span class="lbl">Logins</span>
+            <span class="num" id="k-logins">—</span>
+            <span class="delta"><b id="k-logins-today">—</b> today · <b id="k-failed">—</b> failed (24h)</span>
+          </div>
+          <div class="kpi" data-reveal>
+            <span class="lbl">Downloads</span>
+            <span class="num" id="k-downloads">—</span>
+            <span class="delta">launcher <b id="k-launcher">—</b> · jar <b id="k-jar">—</b></span>
+          </div>
+          <div class="kpi" data-reveal>
+            <span class="lbl">Page views</span>
+            <span class="num" id="k-views">—</span>
+            <span class="delta"><b id="k-views-today">—</b> today</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel" data-reveal>
+            <h3>Last 14 days</h3>
+            <p class="lede">Daily combined activity — logins, signups, downloads, views.</p>
+            <div class="chart" id="chart"></div>
+            <div class="chart-legend">
+              <span>Peak <b id="peak">—</b></span>
+              <span>Logins <b id="sum-logins">—</b></span>
+              <span>Signups <b id="sum-signups">—</b></span>
+              <span>Downloads <b id="sum-dl">—</b></span>
+            </div>
+          </div>
+
+          <div class="panel" data-reveal>
+            <h3>Live feed</h3>
+            <p class="lede">Most recent 25 events across the site.</p>
+            <ul class="feed" id="feed"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== VIEW: Users ====== -->
+      <div class="admin-view" id="view-users">
+        <div class="section-head">
+          <span class="eyebrow">User management</span>
+          <h2>All users</h2>
+          <p>Click any row to inspect, change role, or remove.</p>
+        </div>
+
+        <div class="table-controls">
+          <div class="table-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" class="table-search" id="userSearch" placeholder="Search users…">
+          </div>
+          <span class="table-count" id="userCount">—</span>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="tbl" id="users">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Logins</th>
+                <th>Downloads</th>
+                <th>Last IP</th>
+                <th>Last login</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ====== VIEW: Announcements ====== -->
+      <div class="admin-view" id="view-announcements">
+        <div class="section-head">
+          <span class="eyebrow">Announcements</span>
+          <h2>Manage announcements</h2>
+          <p>Posted here, shown on every user's dashboard. Pin to keep one at top.</p>
+        </div>
+
+        <form id="annForm" class="composer">
+          <div class="full">
+            <label for="ann-title">Title</label>
+            <input type="text" id="ann-title" maxlength="120" placeholder="e.g. v1.1.0 is out" required>
+          </div>
+          <div class="full">
+            <label for="ann-body">Body</label>
+            <textarea id="ann-body" maxlength="2000" placeholder="What's new, known issues, links…" required></textarea>
+          </div>
+          <div>
+            <label for="ann-tone">Tone</label>
+            <select id="ann-tone">
+              <option value="info">Info</option>
+              <option value="event">Event / release</option>
+              <option value="warn">Warning</option>
+              <option value="danger">Critical</option>
+            </select>
+          </div>
+          <div class="composer-row" style="align-self:end;padding-bottom:2px">
+            <label><input type="checkbox" id="ann-pin"> Pin to top</label>
+            <button type="submit" class="composer-submit">Publish</button>
+            <button type="button" id="ann-cancel" class="composer-ghost" style="display:none">Cancel edit</button>
+          </div>
+        </form>
+
+        <div id="annList" style="margin-top:4px"></div>
+      </div>
+
+      <!-- ====== VIEW: Settings ====== -->
+      <div class="admin-view" id="view-settings">
+        <div class="section-head">
+          <span class="eyebrow">Site settings</span>
+          <h2>Configure</h2>
+          <p>These values drive what users see on their dashboard.</p>
+        </div>
+
+        <form id="settingsForm" class="composer">
+          <div class="full">
+            <label for="s-discord">Discord invite URL</label>
+            <input type="text" id="s-discord" placeholder="https://discord.gg/…">
+          </div>
+          <div class="full">
+            <label for="s-github">GitHub repository URL</label>
+            <input type="text" id="s-github" placeholder="https://github.com/…">
+          </div>
+          <div>
+            <label for="s-version">Latest version</label>
+            <input type="text" id="s-version" placeholder="1.1.0">
+          </div>
+          <div>
+            <label for="s-banner-title">Banner title (optional)</label>
+            <input type="text" id="s-banner-title" placeholder="shown above welcome">
+          </div>
+          <div class="full">
+            <label for="s-welcome">Welcome message</label>
+            <textarea id="s-welcome" placeholder="Short greeting shown on the user dashboard hero."></textarea>
+          </div>
+          <div class="full">
+            <label for="s-banner-body">Banner body (optional)</label>
+            <textarea id="s-banner-body"></textarea>
+          </div>
+          <div class="full composer-row" style="justify-content:flex-end">
+            <span id="settingsSaved" style="color:var(--ink-faint);font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.06em"></span>
+            <button type="submit" class="composer-submit">Save settings</button>
+          </div>
+        </form>
+      </div>
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-shell -->
+</main>
+
+<!-- User detail modal -->
+<div class="modal-backdrop" id="userModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="um-title">—</h3>
+      <button type="button" class="icon-btn" id="um-close" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="um-body">—</div>
+  </div>
+</div>
+
+<script type="module">
+import { api, wireLogout, fmt, countUp, timeAgo, humanKind, revealOnScroll } from '/js/app.js';
+
+wireLogout();
+revealOnScroll();
+
+const byId = id => document.getElementById(id);
+const CHART_KEYS = ['logins','signups','downloads','views'];
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ===== SIDEBAR NAV =====
+let allUsersCache = [];
+document.querySelectorAll('[data-view]').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
+    const target = byId('view-' + item.dataset.view);
+    if (target) target.classList.add('active');
+    // re-trigger reveals in newly visible view
+    revealOnScroll();
+  });
+});
+
+// ===== chart =====
+function renderChart(daily) {
+  const chart = byId('chart');
+  chart.innerHTML = '';
+  const map = new Map(daily.map(d => [d.day, d]));
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const row = map.get(key) || { day: key, logins: 0, signups: 0, downloads: 0, views: 0 };
+    days.push({ ...row, total: CHART_KEYS.reduce((a, k) => a + (row[k] || 0), 0) });
+  }
+  const max = Math.max(1, ...days.map(d => d.total));
+  days.forEach((d, idx) => {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const h = Math.max(3, Math.round((d.total / max) * 148));
+    bar.innerHTML = `<div class="v" style="height:${h}px;animation-delay:${idx * 30}ms" title="${d.day} — ${d.total} events"></div><div class="tooltip">${d.day.slice(5)} · ${d.total} events</div><div class="d">${d.day.slice(5)}</div>`;
+    chart.appendChild(bar);
+  });
+  const peak = days.reduce((a, b) => b.total > a.total ? b : a, days[0]);
+  byId('peak').textContent = peak ? (peak.total + ' on ' + peak.day.slice(5)) : '—';
+  byId('sum-logins').textContent   = fmt(days.reduce((a, d) => a + (d.logins   || 0), 0));
+  byId('sum-signups').textContent  = fmt(days.reduce((a, d) => a + (d.signups  || 0), 0));
+  byId('sum-dl').textContent       = fmt(days.reduce((a, d) => a + (d.downloads || 0), 0));
+}
+
+function renderFeed(recent) {
+  const feed = byId('feed');
+  feed.innerHTML = recent.length ? '' : '<li style="color:var(--ink-faint);padding:12px 0">No events yet.</li>';
+  recent.forEach(e => {
+    const tone = e.kind === 'login_failed' ? 'bad' : e.kind === 'pageview' ? 'mute' : 'ok';
+    const who = e.username ? `<strong>${escapeHtml(e.username)}</strong>` : '<strong style="color:var(--ink-faint)">(guest)</strong>';
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span class="dot ${tone}"></span>
+      <div class="body">
+        <span class="kind">${humanKind(e.kind)}</span>
+        ${who}
+        <small>${escapeHtml(e.ip || '')} · ${new Date((e.created_at || '') + 'Z').toLocaleString()} · ${timeAgo(e.created_at)}</small>
+      </div>`;
+    feed.appendChild(li);
+  });
+}
+
+// ===== users =====
+function renderUsers(users, filter = '') {
+  const tbody = document.querySelector('#users tbody');
+  tbody.innerHTML = '';
+  const q = filter.toLowerCase().trim();
+  const filtered = q ? users.filter(u =>
+    u.username.toLowerCase().includes(q) ||
+    u.email.toLowerCase().includes(q) ||
+    (u.last_ip || '').includes(q) ||
+    u.role.includes(q)
+  ) : users;
+
+  byId('userCount').textContent = filtered.length + ' of ' + users.length + ' users';
+  byId('sb-user-count').textContent = users.length;
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--ink-faint);padding:18px 10px">No users match.</td></tr>';
+    return;
+  }
+  filtered.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(u.username)}</strong></td>
+      <td class="muted">${escapeHtml(u.email)}</td>
+      <td><span class="role ${u.role === 'admin' ? 'admin' : ''}">${u.role}</span></td>
+      <td>${fmt(u.login_count)}</td>
+      <td>${fmt(u.downloads)}</td>
+      <td class="muted" style="font-family:'JetBrains Mono',monospace;font-size:11.5px">${escapeHtml(u.last_ip || '—')}</td>
+      <td class="muted">${u.last_login_at ? timeAgo(u.last_login_at) : '—'}</td>`;
+    tr.addEventListener('click', () => openUser(u.id));
+    tbody.appendChild(tr);
+  });
+}
+
+// user search
+byId('userSearch').addEventListener('input', (e) => {
+  renderUsers(allUsersCache, e.target.value);
+});
+
+// ===== user modal =====
+const modal = byId('userModal');
+byId('um-close').addEventListener('click', () => modal.classList.remove('open'));
+modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+async function openUser(id) {
+  modal.classList.add('open');
+  byId('um-title').textContent = 'Loading…';
+  byId('um-body').innerHTML = '<div style="color:var(--ink-faint);padding:16px 0">Fetching details…</div>';
+  try {
+    const { user, stats, events } = await api('/api/admin/users/' + id);
+    byId('um-title').innerHTML = `
+      <span class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:15px">${escapeHtml((user.username[0] || '?').toUpperCase())}</span>
+      ${escapeHtml(user.username)}
+      <span class="role ${user.role === 'admin' ? 'admin' : ''}" style="margin-left:4px">${user.role}</span>`;
+    byId('um-body').innerHTML = `
+      <div class="modal-grid">
+        <div class="f"><label>User ID</label><b>#${user.id}</b></div>
+        <div class="f"><label>Email</label><b>${escapeHtml(user.email)}</b></div>
+        <div class="f"><label>Created</label><b>${new Date((user.created_at || '') + 'Z').toLocaleString()}</b></div>
+        <div class="f"><label>Last login</label><b>${user.last_login_at ? new Date(user.last_login_at + 'Z').toLocaleString() : '—'}</b></div>
+        <div class="f"><label>Total logins</label><b>${fmt(stats.logins)}</b></div>
+        <div class="f"><label>Downloads</label><b>${fmt(stats.downloads)}</b></div>
+      </div>
+
+      <h4>Actions</h4>
+      <div class="composer-row" style="margin-bottom:18px">
+        <button type="button" class="composer-ghost" data-role="${user.role === 'admin' ? 'user' : 'admin'}" data-id="${user.id}" id="um-role">
+          ${user.role === 'admin' ? 'Demote to user' : 'Promote to admin'}
+        </button>
+        <button type="button" class="composer-submit danger" data-id="${user.id}" id="um-delete">Delete account</button>
+      </div>
+
+      <h4>Recent events (${events.length})</h4>
+      <ul class="feed" style="max-height:260px;overflow-y:auto">
+        ${events.length ? events.map(e => {
+          const tone = e.kind === 'login_failed' ? 'bad' : e.kind === 'pageview' ? 'mute' : 'ok';
+          return `<li>
+            <span class="dot ${tone}"></span>
+            <div class="body">
+              <span class="kind">${humanKind(e.kind)}</span>
+              <strong style="display:block;margin-top:1px">${escapeHtml(e.meta?.path || '')}</strong>
+              <small>${escapeHtml(e.ip || '')} · ${new Date((e.created_at || '') + 'Z').toLocaleString()} · ${timeAgo(e.created_at)}</small>
+            </div>
+          </li>`;
+        }).join('') : '<li style="color:var(--ink-faint);padding:10px 0">No events logged yet.</li>'}
+      </ul>`;
+
+    byId('um-role').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        await api('/api/admin/users/' + btn.dataset.id, { method: 'PATCH', body: { role: btn.dataset.role } });
+        modal.classList.remove('open');
+        await load();
+      } catch (err) { alert(err.message || 'Failed'); btn.disabled = false; }
+    });
+    byId('um-delete').addEventListener('click', async (e) => {
+      if (!confirm('Delete this account permanently? This removes all their events too.')) return;
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        await api('/api/admin/users/' + btn.dataset.id, { method: 'DELETE' });
+        modal.classList.remove('open');
+        await load();
+      } catch (err) { alert(err.message || 'Failed'); btn.disabled = false; }
+    });
+  } catch (err) {
+    byId('um-body').innerHTML = `<div style="color:var(--red-hot)">Failed to load: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+// ===== announcements =====
+let editingAnnId = null;
+const annForm = byId('annForm');
+
+function toneLabel(t) { return t === 'event' ? 'event' : t === 'warn' ? 'warn' : t === 'danger' ? 'danger' : 'info'; }
+
+function renderAnns(list) {
+  const box = byId('annList');
+  if (!list.length) {
+    box.innerHTML = '<div style="color:var(--ink-faint);padding:14px 0;font-family:\'JetBrains Mono\',monospace;font-size:11.5px;letter-spacing:.06em">No announcements posted yet.</div>';
+    return;
+  }
+  box.innerHTML = list.map(a => `
+    <div class="admin-ann-row">
+      <div style="min-width:0;flex:1">
+        <div class="meta">
+          <span class="tone ${toneLabel(a.tone)}">${toneLabel(a.tone)}</span>
+          ${a.pinned ? '<span style="color:var(--amber)">pinned</span>' : ''}
+          <span>${new Date((a.created_at || '') + 'Z').toLocaleString()}</span>
+          ${a.author ? `<span>by ${escapeHtml(a.author)}</span>` : ''}
+        </div>
+        <h5>${escapeHtml(a.title)}</h5>
+        <p>${escapeHtml(a.body)}</p>
+      </div>
+      <div class="actions-col">
+        <button type="button" class="icon-btn" data-edit="${a.id}" title="Edit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 3 22l1.5-4.5z"/></svg>
+        </button>
+        <button type="button" class="icon-btn danger" data-del="${a.id}" title="Delete">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        </button>
+      </div>
+    </div>
+  `).join('');
+
+  box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+    const a = list.find(x => x.id == b.dataset.edit);
+    if (!a) return;
+    editingAnnId = a.id;
+    byId('ann-title').value = a.title;
+    byId('ann-body').value = a.body;
+    byId('ann-tone').value = a.tone || 'info';
+    byId('ann-pin').checked = !!a.pinned;
+    byId('ann-cancel').style.display = '';
+    annForm.querySelector('.composer-submit').textContent = 'Save changes';
+    annForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+  box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('Delete this announcement?')) return;
+    await api('/api/admin/announcements/' + b.dataset.del, { method: 'DELETE' });
+    await loadAnns();
+  }));
+}
+
+function resetAnnForm() {
+  editingAnnId = null;
+  annForm.reset();
+  byId('ann-cancel').style.display = 'none';
+  annForm.querySelector('.composer-submit').textContent = 'Publish';
+}
+
+byId('ann-cancel').addEventListener('click', resetAnnForm);
+
+annForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    title: byId('ann-title').value.trim(),
+    body: byId('ann-body').value.trim(),
+    tone: byId('ann-tone').value,
+    pinned: byId('ann-pin').checked
+  };
+  if (!payload.title || !payload.body) return;
+  const btn = annForm.querySelector('.composer-submit');
+  btn.disabled = true;
+  try {
+    if (editingAnnId) {
+      await api('/api/admin/announcements/' + editingAnnId, { method: 'PATCH', body: payload });
+    } else {
+      await api('/api/admin/announcements', { method: 'POST', body: payload });
+    }
+    resetAnnForm();
+    await loadAnns();
+  } catch (err) {
+    alert(err.message || 'Failed to save.');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function loadAnns() {
+  const { announcements } = await api('/api/admin/announcements');
+  renderAnns(announcements);
+}
+
+// ===== settings =====
+async function loadSettings() {
+  const { settings } = await api('/api/admin/settings');
+  byId('s-discord').value = settings.discord_url || '';
+  byId('s-github').value = settings.github_url || '';
+  byId('s-version').value = settings.latest_version || '';
+  byId('s-banner-title').value = settings.banner_title || '';
+  byId('s-welcome').value = settings.welcome_message || '';
+  byId('s-banner-body').value = settings.banner_body || '';
+}
+
+byId('settingsForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.currentTarget.querySelector('.composer-submit');
+  btn.disabled = true;
+  try {
+    await api('/api/admin/settings', {
+      method: 'PUT',
+      body: {
+        settings: {
+          discord_url:     byId('s-discord').value.trim(),
+          github_url:      byId('s-github').value.trim(),
+          latest_version:  byId('s-version').value.trim(),
+          banner_title:    byId('s-banner-title').value.trim(),
+          welcome_message: byId('s-welcome').value.trim(),
+          banner_body:     byId('s-banner-body').value.trim()
+        }
+      }
+    });
+    const saved = byId('settingsSaved');
+    saved.textContent = 'saved · ' + new Date().toLocaleTimeString();
+    setTimeout(() => { saved.textContent = ''; }, 3000);
+  } catch (err) {
+    alert(err.message || 'Failed to save.');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ===== main load =====
+async function load() {
+  try {
+    const me = await api('/api/auth/me');
+    byId('whoami').innerHTML = 'Admin · <b>' + escapeHtml(me.user?.username || '—') + '</b>';
+
+    const [{ kpi, daily, recent }, { users }] = await Promise.all([
+      api('/api/admin/stats'),
+      api('/api/admin/users')
+    ]);
+
+    allUsersCache = users;
+
+    // Animate KPI numbers
+    countUp(byId('k-users'),     kpi.users_total);
+    countUp(byId('k-logins'),    kpi.logins_total);
+    countUp(byId('k-downloads'), kpi.downloads_total);
+    countUp(byId('k-views'),     kpi.pageviews_total);
+
+    byId('k-users-today').textContent     = fmt(kpi.users_today);
+    byId('k-logins-today').textContent    = fmt(kpi.logins_today);
+    byId('k-failed').textContent          = fmt(kpi.failed_logins_24h);
+    byId('k-launcher').textContent        = fmt(kpi.launcher_total);
+    byId('k-jar').textContent             = fmt(kpi.jar_total);
+    byId('k-views-today').textContent     = fmt(kpi.pageviews_today);
+
+    renderChart(daily);
+    renderFeed(recent);
+    renderUsers(users, byId('userSearch').value);
+    byId('refreshedAt').textContent = new Date().toLocaleTimeString();
+  } catch (err) {
+    if (err.status === 401) location.href = '/login.html?next=' + encodeURIComponent('/admin');
+    else if (err.status === 403) location.href = '/dashboard';
+    else byId('refreshedAt').textContent = 'failed';
+  }
+}
+
+byId('refresh').addEventListener('click', load);
+load();
+loadAnns();
+loadSettings();
+setInterval(load, 30000);
+</script>
+</body>
+</html>
